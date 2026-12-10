@@ -99,3 +99,42 @@ def kategorisera(tradera_grupp: str, rubrik: str) -> tuple[str, str]:
 
 def ar_barn(rubrik: str) -> bool:
     return bool(BARN.search(rubrik))
+
+
+# Kön utifrån rubriken. Barn går före, eftersom "flick"/"pojk" annars kan tolkas fel.
+_DAM = re.compile(r"\b(dam|dames?|damer|women'?s?|wmns|womens|woman|lady|ladies|tjej|kvinna)\b|dammodell|damjacka|dambyxor|damskid|dampjäx|\bw\b(?=\s*(stl|strl|storlek|size|xs|s|m|l|xl|\d))|\(w\)", re.I)
+_HERR = re.compile(r"\b(herr|herrar|men'?s?|mens|man|kille)\b|herrmodell|herrjacka|herrbyxor|herrskid|herrpjäx|\(m\)", re.I)
+_UNISEX = re.compile(r"\bunisex\b", re.I)
+
+
+_STORLEK = re.compile(r"\b(?:st|stl|strl|storlek|size|eu|lk)\.?\s*:?\s*(\d{2,3})(?:\s*[-/]\s*(\d{2,3}))?\b", re.I)
+_BARNSTORLEK = re.compile(r"\b(8[0-9]|9[0-9]|1[0-6][0-9]|170)\s*/\s*(9[0-9]|1[0-7][0-9])\b")
+
+
+def kon(rubrik: str, sektion: str | None = None) -> str | None:
+    """Returnerar "barn", "dam", "herr", "unisex" eller None om det inte går att avgöra.
+
+    Ordning: uttryckligt ord i rubriken går först. För kläder används sedan storleken:
+    80–170 = barnstorlek, 32–44 = damstorlek, 46–60 = herrstorlek (svensk standard)."""
+    if ar_barn(rubrik):
+        return "barn"
+    dam, herr = bool(_DAM.search(rubrik)), bool(_HERR.search(rubrik))
+    if _UNISEX.search(rubrik) or (dam and herr):
+        return "unisex"
+    if dam:
+        return "dam"
+    if herr:
+        return "herr"
+    if sektion == "klader":
+        if _BARNSTORLEK.search(rubrik):
+            return "barn"
+        m = _STORLEK.search(rubrik)
+        if m:
+            n = int(m.group(1))
+            if 80 <= n <= 170:
+                return "barn"
+            if 32 <= n <= 44:
+                return "dam"
+            if 46 <= n <= 60:
+                return "herr"
+    return None

@@ -18,7 +18,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from kategorier import SEKTIONER, ar_barn, kategorisera
+from kategorier import SEKTIONER, kategorisera, kon
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = os.environ.get("TRADERA_BASE", "https://api.tradera.com/v4")
@@ -137,7 +137,7 @@ def to_listing(item: dict, cats: dict[int, list[str]]) -> dict:
         "title": title,
         "section": sektion,
         "sub": under,
-        "kids": ar_barn(title),
+        "gender": kon(title, sektion),
         "price": price,
         "buyNow": item.get("buyItNowPrice"),
         "bids": item.get("bidCount") or 0,

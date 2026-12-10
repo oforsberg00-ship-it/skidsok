@@ -3,306 +3,330 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skidsök – all begagnad skidutrustning på ett ställe</title>
-<meta name="description" content="Sök bland begagnade skidor, pjäxor, snowboards, hjälmar och skidkläder från flera källor på ett ställe. Uppdateras varje timme.">
+<title>Skidsök – begagnad skidutrustning samlad på ett ställe</title>
+<meta name="description" content="Sök bland begagnade skidor, pjäxor, snowboards, hjälmar och skidkläder för dam, herr och barn – samlat från flera källor och uppdaterat varje timme.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
-/* IDÉ: en pistskylt – tydliga skyltar, snövit grund, fjällblått och röd markering.
-   BILD: fjällsiluett i toppen. TYP: Barlow Condensed för rubriker, Barlow för text. */
-:root{
-  --snow:#f7f9fc; --card:#fff; --ink:#0f1b2d; --muted:#5b6b80; --line:#e2e8f0;
-  --blue:#1257c9; --blue-soft:#e8f0fe; --red:#d7263d; --shadow:0 8px 24px rgba(15,27,45,.10);
-}
+/* IDÉ: ett fjällkartblad – topografiska höjdkurvor, mycket luft, riktiga produktbilder.
+   FÄRG: vitt, nästan svart bläck, en djup glaciärgrön accent. TYP: Instrument Serif för rubriker, Instrument Sans för allt annat. */
+:root{--bg:#fff;--soft:#f4f5f6;--ink:#111418;--muted:#676d75;--line:#e6e8eb;--accent:#0f4c5c}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
-body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.brand{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.2px}
-a{color:inherit}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
 button,input,select{font:inherit;color:inherit}
-.wrap{max-width:1280px;margin:0 auto;padding:0 max(3vw,16px)}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(3vw,18px)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* Toppfält */
-.top{background:var(--ink);color:#fff}
-.top .wrap{display:flex;align-items:center;gap:20px;min-height:68px}
-.brand{display:flex;align-items:center;gap:10px;font-size:28px;font-weight:700;text-decoration:none;white-space:nowrap}
-.brand svg{width:34px;height:34px}
-.search{flex:1;display:flex;align-items:center;background:#fff;border-radius:10px;padding:0 12px;max-width:640px}
-.search svg{width:20px;height:20px;color:var(--muted);flex:none}
-.search input{border:0;outline:0;padding:12px 10px;width:100%;font-size:16px;background:transparent}
-.top .count{color:#b9c6da;font-size:14px;white-space:nowrap}
-@media (max-width:700px){.top .wrap{flex-wrap:wrap;padding-block:10px;gap:10px}.search{order:3;flex-basis:100%;max-width:none}.top .count{margin-left:auto}}
+/* Sidhuvud */
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:28px;height:66px}
+.logo{display:flex;align-items:center;gap:9px;font-size:27px;white-space:nowrap}
+.logo svg{width:22px;height:22px}
+.search{flex:1;max-width:560px;display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:999px;padding:0 16px;height:42px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.search:focus-within{background:#fff;border-color:var(--ink)}
+.search svg{width:17px;height:17px;color:var(--muted);flex:none}
+.search input{border:0;outline:0;background:transparent;width:100%;font-size:15px}
+.bar .stat{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
+.navrow{display:flex;align-items:center;gap:20px}
+.cats{display:flex;align-items:center;gap:26px;height:46px;overflow-x:auto;scrollbar-width:none;flex:1}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;position:relative;font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap;padding:12px 0}
+.cat:hover{color:var(--ink)}
+.cat[aria-current=page]{color:var(--ink)}
+.cat[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink)}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:3px;flex:none}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+@media (max-width:760px){.bar{flex-wrap:wrap;height:auto;padding-block:12px;gap:12px}.search{order:3;flex-basis:100%;max-width:none}
+  .navrow{flex-wrap:wrap;gap:0}.seg{order:-1;width:100%;margin-bottom:2px}.seg button{flex:1}.cats{gap:20px;flex-basis:100%}}
 
-/* Hero */
-.hero{position:relative;background:linear-gradient(180deg,#dbe8fb 0%,var(--snow) 100%);overflow:hidden}
-.hero .wrap{position:relative;z-index:1;padding-block:44px 120px}
-.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.03;margin:0 0 10px;max-width:14ch;text-wrap:balance}
-.hero p{margin:0;color:var(--muted);font-size:18px;max-width:46ch}
-.hero svg.ridge{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px}
-.hero.small .wrap{padding-block:22px 70px}.hero.small h1{font-size:clamp(28px,4vw,40px);max-width:none}.hero.small svg.ridge{height:90px}
-.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:-80px;position:relative;z-index:2}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);transition:transform .15s}
-.tile:hover{transform:translateY(-2px)}
-.tile svg{width:36px;height:36px;color:var(--blue)}
-.tile b{font-family:"Barlow Condensed";font-size:21px}
-.tile span{color:var(--muted);font-size:14px}
-@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile:first-child{grid-column:1/-1}}
+/* Startsida */
+.hero{position:relative;background:var(--ink);color:#fff;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;opacity:.16}
+.hero .wrap{position:relative;padding-block:clamp(56px,8vw,104px)}
+.hero h1{font-size:clamp(40px,6vw,76px);line-height:1;margin:0;max-width:13ch}
+.hero h1 em{font-style:italic;color:#9fc7cf}
+.hero p{margin:20px 0 0;max-width:44ch;color:#c4c9cf;font-size:17px}
+.facts{display:flex;gap:36px;margin-top:36px;flex-wrap:wrap}
+.facts b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:34px;line-height:1}
+.facts span{color:#9aa1a9;font-size:13px}
+.shelf{padding-block:56px 8px}
+.shelf h2{font-size:34px;margin:0 0 20px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tile{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--soft)}
+.tile img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.tile:hover img{transform:scale(1.04)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(10,12,15,.72))}
+.tile div{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;color:#fff}
+.tile b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:25px;line-height:1.1}
+.tile span{font-size:13px;opacity:.85}
+@media (max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{aspect-ratio:4/5}}
 
-/* Kategorimeny */
-.nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;padding:14px 14px 12px;text-decoration:none;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
-.tab small{font-weight:500;margin-left:4px;color:#8a98ab}
-.tab[aria-current=page]{color:var(--ink);border-color:var(--blue)}
-.subs{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 4px}
-.chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;text-decoration:none;font-size:15px;white-space:nowrap}
-.chip small{color:var(--muted);margin-left:4px}
-.chip[aria-current=page]{background:var(--ink);color:#fff;border-color:var(--ink)}.chip[aria-current=page] small{color:#c9d3e6}
+/* Kategorisida */
+.pagehead{padding-block:34px 6px}
+.crumbs{font-size:13px;color:var(--muted)}
+.crumbs a:hover{color:var(--ink)}
+.pagehead h1{font-size:clamp(36px,4.5vw,56px);line-height:1.05;margin:6px 0 0}
+.subs{display:flex;gap:8px;flex-wrap:wrap;padding:18px 0 6px}
+.sub{padding:7px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;white-space:nowrap;transition:border-color .15s}
+.sub:hover{border-color:var(--ink)}
+.sub small{color:var(--muted);margin-left:5px;font-size:12px}
+.sub[aria-current=page]{background:var(--ink);border-color:var(--ink);color:#fff}.sub[aria-current=page] small{color:#b9bec4}
 
-/* Innehåll */
-.main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding-block:20px 56px}
-@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
-aside{align-self:start;position:sticky;top:64px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-aside h3{font-size:20px;margin:0 0 12px}
-.f{margin-bottom:18px}.f label.t{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+/* Lista */
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);gap:40px;padding-block:22px 72px}
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+aside{align-self:start;position:sticky;top:130px}
+.fg{border-top:1px solid var(--line);padding:16px 0}
+.fg:first-child{border-top:0;padding-top:0}
+.fg h3{font-size:13px;font-weight:600;margin:0 0 10px;text-transform:none}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.f input[type=number],.sort select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff}
-.check{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:15px;cursor:pointer}
-.check input{width:18px;height:18px;accent-color:var(--blue)}
-.reset{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600}
-.filterbtn{display:none}
-@media (max-width:900px){aside{display:none;position:static}aside.open{display:block}.filterbtn{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer}}
-.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.head h2{font-size:30px;margin:0;line-height:1.1}
-.head .meta{color:var(--muted);font-size:14px}
-.sort{display:flex;gap:8px;align-items:center}
-.sort select{width:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s}
-.card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
-.ph{position:relative;aspect-ratio:1/1;background:#eef2f7}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph .end{position:absolute;left:8px;bottom:8px;background:rgba(15,27,45,.82);color:#fff;font-size:12px;padding:3px 8px;border-radius:6px}
-.ph .end.soon{background:var(--red)}
-.body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
-.ttl{font-size:15px;line-height:1.3;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tags{display:flex;flex-wrap:wrap;gap:4px}
-.tag{font-size:12px;padding:2px 7px;border-radius:6px;background:var(--blue-soft);color:var(--blue);white-space:nowrap}
-.tag.kids{background:#fff1e6;color:#b4530b}
-.price{font-family:"Barlow Condensed";font-weight:700;font-size:24px;margin-top:auto;white-space:nowrap}
-.foot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-.more{display:block;margin:24px auto 0;padding:12px 22px;border-radius:10px;border:0;background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
-.empty{padding:48px 16px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:14px}
-footer{background:#fff;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
-footer .wrap{padding-block:28px}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pair input{width:100%;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff}
+.check{display:flex;align-items:center;gap:9px;padding:4px 0;font-size:14px;cursor:pointer;color:#30353b}
+.check input{width:16px;height:16px;accent-color:var(--ink)}
+.linkbtn{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--muted);cursor:pointer;font-size:13px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.toolbar .meta{color:var(--muted);font-size:14px}
+.toolbar select{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px}
+.fbtn{display:none;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:500;cursor:pointer}
+@media (max-width:960px){aside{display:none;position:static;border:1px solid var(--line);border-radius:12px;padding:16px}aside.open{display:block}.fbtn{display:inline-block}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:30px 18px}
+@media (max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}}
+.card{display:flex;flex-direction:column;gap:3px}
+.ph{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--soft);margin-bottom:9px}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover .ph img{transform:scale(1.035)}
+.badge{position:absolute;left:10px;top:10px;background:#fff;color:var(--ink);font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.badge.hot{background:var(--ink);color:#fff}
+.t{font-size:14px;line-height:1.35;min-height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.m{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p{display:flex;justify-content:space-between;align-items:baseline;margin-top:3px}
+.p b{font-size:16px;font-weight:600;white-space:nowrap}
+.p span{font-size:12px;color:var(--muted);white-space:nowrap}
+.more{display:block;margin:44px auto 0;height:46px;padding:0 28px;border-radius:999px;border:1px solid var(--ink);background:#fff;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
+.more:hover{background:var(--ink);color:#fff}
+.empty{padding:64px 16px;text-align:center;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+
+footer{background:var(--ink);color:#aab0b7;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-block:36px}
+footer .logo{color:#fff;font-size:24px}
+footer p{margin:0;max-width:62ch}
+footer a{text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
 
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="#">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 34 15 12l6 9 5-7 12 20z" fill="#fff"/><path d="M15 12l-3.4 5.8 3.4-1.8 3 2z" fill="#1257c9"/></svg>
-      Skidsök
+<header>
+  <div class="wrap bar">
+    <a class="logo serif" href="#" aria-label="Skidsök, till startsidan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 20 9.5 7l4 6.5L16 10l6 10z"/><path d="M7.4 10.6 9.5 12l2-1.4"/></svg>Skidsök
     </a>
     <label class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-      <input id="q" type="search" placeholder="Sök märke, modell eller storlek – t.ex. Atomic 170" aria-label="Sök">
+      <input id="q" type="search" placeholder="Sök märke, modell eller storlek" aria-label="Sök annonser">
     </label>
-    <span class="count" id="total"></span>
+    <span class="stat" id="stat"></span>
+  </div>
+  <div class="wrap navrow">
+    <nav class="cats" id="cats" aria-label="Kategorier"></nav>
+    <div class="seg" id="seg" role="group" aria-label="Dam, herr eller barn"></div>
   </div>
 </header>
 
-<section class="hero" id="hero">
-  <div class="wrap">
-    <h1 id="title">All begagnad skidutrustning på ett ställe</h1>
-    <p id="lead">Skidor, pjäxor, snowboards, hjälmar och kläder – samlat från flera källor och uppdaterat varje timme.</p>
-  </div>
-  <svg class="ridge" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 150V96l120-40 90 30 140-70 110 52 90-26 160 70 120-48 140 60 110-30 160 44 100-28 100 26v34z" fill="#b9cff0"/>
-    <path d="M0 150v-30l160-36 130 30 150-50 140 46 120-20 150 40 140-34 130 30 150-28 170 30v52z" fill="#fff"/>
-    <path d="M350 16l-22 30 22-10 18 12zM730 38l-18 24 18-8 15 10z" fill="#fff" opacity=".9"/>
-  </svg>
+<main id="home">
+  <section class="hero">
+    <svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="1" aria-hidden="true"><path d="M1044 150 L1043 153 L1040 157 L1035 159 L1030 161 L1024 163 L1018 164 L1013 165 L1010 166 L1007 167 L1005 169 L1004 172 L1003 175 L1002 179 L999 183 L996 186 L991 189 L986 191 L980 191 L974 191 L969 190 L963 189 L959 187 L954 185 L950 182 L946 180 L942 178 L939 176 L936 173 L934 170 L934 167 L934 163 L935 160 L937 157 L939 155 L940 152 L941 150 L941 148 L939 145 L936 143 L933 139 L930 135 L928 131 L928 127 L929 123 L932 120 L936 117 L942 116 L948 116 L955 116 L961 117 L966 118 L971 119 L976 119 L980 120 L984 119 L989 119 L993 119 L998 119 L1003 120 L1007 121 L1011 123 L1014 124 L1017 127 L1020 129 L1023 131 L1027 133 L1030 135 L1034 138 L1038 140 L1041 143 L1043 147 L1044 150Z"/>
+<path d="M1105 150 L1103 157 L1097 163 L1088 168 L1078 172 L1066 175 L1056 177 L1047 179 L1040 181 L1035 185 L1033 189 L1031 195 L1028 202 L1025 210 L1020 218 L1012 225 L1003 230 L992 233 L980 235 L968 233 L957 231 L947 227 L938 222 L930 218 L922 213 L914 208 L908 204 L901 199 L896 194 L893 188 L891 182 L891 176 L893 170 L895 164 L898 159 L900 154 L901 150 L899 146 L895 141 L889 135 L883 128 L877 120 L873 111 L872 103 L875 95 L882 89 L891 84 L903 82 L916 81 L930 82 L942 84 L953 87 L963 89 L972 90 L980 90 L988 90 L997 89 L1006 89 L1016 89 L1025 89 L1034 92 L1042 95 L1049 99 L1055 103 L1061 107 L1067 112 L1074 116 L1081 121 L1088 125 L1095 131 L1101 137 L1104 143 L1105 150Z"/>
+<path d="M1165 150 L1161 160 L1152 169 L1140 177 L1124 183 L1108 187 L1093 191 L1081 194 L1071 198 L1065 203 L1062 211 L1059 220 L1055 232 L1050 244 L1041 255 L1030 266 L1015 273 L998 278 L980 278 L962 276 L946 271 L931 264 L918 256 L906 249 L896 241 L886 234 L876 227 L867 220 L860 213 L854 205 L851 197 L850 188 L851 179 L854 171 L857 164 L858 157 L857 150 L853 143 L847 135 L838 126 L828 115 L820 103 L815 90 L815 78 L820 66 L831 57 L846 50 L865 47 L885 47 L905 50 L924 53 L940 57 L955 60 L968 62 L980 63 L992 62 L1005 60 L1019 59 L1033 58 L1048 59 L1061 62 L1074 66 L1085 72 L1094 79 L1103 85 L1112 92 L1121 99 L1131 106 L1141 113 L1151 121 L1159 130 L1164 140 L1165 150Z"/>
+<path d="M1223 150 L1218 163 L1207 175 L1190 185 L1171 193 L1151 200 L1132 205 L1116 210 L1105 215 L1097 223 L1092 234 L1089 247 L1084 263 L1076 279 L1064 295 L1048 308 L1027 318 L1004 322 L980 322 L957 318 L935 310 L916 299 L899 288 L885 277 L872 267 L860 258 L848 249 L836 240 L826 231 L818 221 L813 210 L810 200 L810 189 L811 178 L813 168 L813 159 L810 150 L804 140 L794 129 L781 117 L769 102 L759 86 L754 68 L755 51 L763 36 L779 25 L801 17 L827 14 L855 14 L882 18 L907 24 L928 30 L947 34 L964 36 L980 36 L996 35 L1013 32 L1032 29 L1051 28 L1070 29 L1089 32 L1106 38 L1121 45 L1134 54 L1146 63 L1157 72 L1169 82 L1182 91 L1194 101 L1207 112 L1216 124 L1223 137 L1223 150Z"/>
+<path d="M1281 150 L1274 166 L1260 181 L1241 194 L1217 204 L1193 212 L1171 219 L1153 226 L1139 234 L1131 244 L1125 258 L1121 275 L1114 295 L1104 316 L1088 335 L1066 351 L1040 362 L1010 367 L980 365 L951 358 L925 346 L902 332 L882 318 L866 303 L851 290 L836 278 L822 268 L808 258 L795 247 L783 236 L775 224 L769 211 L767 199 L766 186 L765 174 L763 162 L758 150 L748 137 L736 123 L721 107 L706 88 L695 67 L690 45 L694 25 L707 7 L728 -7 L757 -16 L791 -19 L826 -17 L860 -11 L891 -3 L917 4 L940 10 L961 12 L980 12 L1000 9 L1021 5 L1044 1 L1068 -2 L1093 -2 L1117 2 L1139 8 L1158 17 L1175 28 L1190 40 L1204 52 L1218 64 L1233 76 L1248 89 L1262 103 L1273 118 L1280 134 L1281 150Z"/>
+<path d="M1337 150 L1330 169 L1314 187 L1291 202 L1264 215 L1237 225 L1212 234 L1191 242 L1176 253 L1166 266 L1160 284 L1154 305 L1145 329 L1132 353 L1112 376 L1085 394 L1052 406 L1016 410 L980 407 L946 396 L915 381 L889 363 L867 344 L848 326 L832 311 L815 297 L798 285 L781 274 L764 263 L749 251 L736 238 L726 224 L720 209 L716 194 L713 179 L708 165 L700 150 L688 134 L673 116 L656 96 L640 73 L629 48 L626 22 L633 -2 L650 -23 L679 -38 L715 -47 L757 -49 L799 -46 L840 -38 L876 -28 L908 -19 L934 -12 L958 -9 L980 -11 L1003 -16 L1029 -22 L1056 -28 L1086 -32 L1117 -33 L1146 -30 L1173 -22 L1197 -11 L1217 2 L1235 16 L1251 31 L1268 46 L1284 61 L1301 77 L1317 94 L1329 111 L1337 130 L1337 150Z"/>
+<path d="M1394 150 L1385 172 L1367 193 L1341 211 L1312 225 L1281 238 L1253 249 L1230 259 L1214 272 L1203 289 L1195 310 L1188 335 L1177 363 L1160 391 L1135 417 L1103 437 L1064 449 L1022 452 L980 446 L941 432 L906 413 L877 391 L853 368 L833 347 L814 329 L796 315 L776 302 L755 291 L733 279 L713 267 L695 253 L680 237 L669 221 L661 203 L655 186 L647 168 L636 150 L622 130 L605 109 L587 84 L572 57 L562 28 L561 -1 L573 -28 L596 -51 L632 -68 L676 -76 L725 -77 L775 -72 L822 -61 L864 -50 L899 -39 L929 -32 L955 -30 L980 -33 L1007 -40 L1036 -49 L1069 -58 L1105 -64 L1141 -66 L1176 -63 L1209 -54 L1237 -41 L1261 -26 L1282 -8 L1300 10 L1318 28 L1336 46 L1354 65 L1371 84 L1385 105 L1393 127 L1394 150Z"/>
+<path d="M1449 150 L1439 175 L1419 198 L1392 219 L1359 236 L1326 251 L1295 264 L1270 277 L1252 293 L1240 313 L1231 337 L1222 366 L1209 398 L1188 429 L1159 457 L1121 479 L1076 491 L1028 492 L980 483 L936 466 L898 442 L866 416 L840 390 L819 366 L798 347 L777 331 L754 319 L728 308 L701 296 L674 284 L650 269 L630 252 L613 233 L601 213 L591 193 L580 172 L568 150 L552 127 L535 101 L517 72 L503 41 L495 9 L499 -24 L515 -53 L546 -78 L588 -95 L640 -103 L697 -102 L754 -95 L807 -82 L853 -68 L891 -57 L924 -50 L952 -49 L980 -54 L1010 -64 L1044 -77 L1082 -89 L1124 -97 L1167 -101 L1209 -98 L1247 -88 L1280 -73 L1307 -55 L1331 -34 L1351 -12 L1370 9 L1389 31 L1408 53 L1426 75 L1440 99 L1449 124 L1449 150Z"/>
+<path d="M306 330 L302 332 L299 334 L296 336 L293 337 L291 339 L290 341 L290 343 L290 346 L290 349 L289 352 L288 355 L286 358 L282 360 L278 361 L274 362 L269 361 L264 360 L260 359 L256 357 L253 356 L250 354 L247 353 L244 352 L241 351 L238 350 L235 349 L233 347 L231 345 L229 343 L228 341 L227 340 L226 338 L224 336 L222 334 L219 332 L215 330 L212 327 L209 324 L207 321 L206 318 L207 315 L210 312 L214 310 L220 309 L225 308 L231 309 L237 309 L241 310 L245 310 L248 310 L251 310 L254 309 L257 308 L260 307 L263 306 L267 305 L271 305 L275 305 L278 306 L281 307 L285 308 L288 309 L291 310 L295 312 L298 313 L302 315 L305 317 L308 319 L309 322 L309 325 L308 327 L306 330Z"/>
+<path d="M350 330 L344 335 L337 338 L331 342 L326 345 L322 348 L320 352 L320 356 L320 362 L320 368 L319 374 L317 381 L312 386 L305 390 L296 393 L287 393 L278 392 L268 390 L260 387 L253 383 L246 380 L240 377 L234 375 L228 373 L222 371 L216 369 L210 367 L205 364 L201 361 L197 357 L194 354 L192 350 L189 346 L185 343 L180 339 L174 335 L167 330 L161 325 L156 319 L153 312 L152 305 L155 299 L161 294 L170 291 L181 289 L193 288 L205 289 L215 290 L224 291 L232 292 L238 292 L243 291 L248 289 L254 286 L260 283 L267 281 L274 279 L282 278 L290 279 L297 280 L304 282 L311 285 L317 287 L324 290 L331 293 L338 296 L344 300 L350 304 L355 308 L357 314 L357 319 L355 325 L350 330Z"/>
+<path d="M393 330 L384 337 L374 343 L365 348 L358 352 L353 357 L351 363 L351 370 L351 378 L352 387 L350 397 L346 406 L338 414 L327 420 L315 424 L300 424 L286 422 L272 418 L260 413 L249 408 L239 403 L231 399 L222 396 L213 393 L204 391 L194 389 L185 386 L177 382 L169 378 L163 372 L158 367 L153 361 L148 356 L142 350 L135 344 L126 337 L117 330 L109 322 L102 313 L98 303 L99 293 L105 285 L115 278 L129 273 L146 270 L164 270 L181 271 L196 273 L209 275 L220 276 L228 275 L235 273 L243 269 L251 264 L260 259 L271 255 L282 252 L294 250 L306 251 L318 253 L328 256 L339 260 L348 264 L358 269 L368 274 L378 279 L387 284 L395 291 L401 298 L404 306 L404 314 L400 322 L393 330Z"/>
+<path d="M435 330 L423 339 L411 347 L399 353 L390 360 L385 366 L382 374 L382 383 L383 395 L383 407 L381 420 L375 432 L364 443 L350 450 L332 454 L313 454 L294 451 L276 445 L260 438 L246 431 L233 425 L222 419 L210 416 L198 413 L185 411 L172 408 L159 405 L147 401 L136 395 L126 388 L118 381 L111 373 L104 365 L96 357 L87 349 L76 340 L66 330 L56 319 L48 307 L45 294 L48 282 L57 271 L71 262 L91 256 L114 253 L137 253 L159 255 L179 258 L195 260 L208 261 L219 259 L228 255 L237 249 L248 241 L260 234 L274 227 L290 222 L307 220 L324 221 L339 223 L354 228 L368 234 L380 240 L393 247 L405 254 L417 261 L429 269 L439 278 L446 288 L450 298 L449 309 L444 320 L435 330Z"/>
+<path d="M474 330 L460 341 L446 350 L432 359 L422 367 L416 375 L413 385 L414 397 L415 411 L415 427 L412 443 L404 459 L391 471 L372 480 L350 485 L326 484 L302 480 L280 472 L260 463 L243 454 L227 446 L213 440 L198 436 L183 433 L167 431 L149 429 L132 425 L115 420 L100 414 L87 406 L76 396 L67 386 L58 376 L48 366 L37 355 L26 343 L14 330 L3 316 L-4 301 L-5 286 L-0 271 L12 258 L31 248 L56 241 L84 238 L113 238 L140 241 L163 244 L182 246 L197 246 L209 243 L220 237 L231 228 L244 217 L260 207 L279 197 L299 191 L321 188 L342 188 L363 192 L381 199 L398 207 L414 216 L428 225 L443 234 L457 244 L470 254 L481 266 L489 278 L493 291 L492 304 L485 318 L474 330Z"/>
+<path d="M511 330 L496 343 L479 354 L465 364 L454 374 L447 385 L445 397 L447 412 L448 429 L448 448 L444 467 L434 485 L417 500 L394 510 L368 515 L339 514 L310 508 L284 498 L260 487 L240 476 L221 467 L204 460 L187 456 L168 453 L147 452 L126 450 L103 447 L82 441 L63 433 L46 424 L32 412 L20 400 L9 387 L-1 374 L-13 360 L-25 346 L-37 330 L-47 313 L-53 295 L-53 278 L-45 261 L-29 246 L-5 234 L25 227 L58 224 L91 225 L122 227 L149 231 L170 233 L186 231 L200 226 L212 217 L225 205 L241 191 L260 177 L283 165 L309 157 L336 153 L362 154 L387 159 L410 168 L430 179 L447 190 L464 203 L479 215 L495 227 L509 240 L521 254 L529 269 L533 284 L531 300 L524 316 L511 330Z"/>
+<path d="M546 330 L530 345 L512 358 L497 370 L486 381 L480 394 L478 409 L480 426 L482 447 L482 469 L477 491 L464 512 L444 529 L417 540 L385 545 L351 543 L318 535 L287 524 L260 511 L236 498 L216 488 L196 480 L175 476 L152 474 L128 473 L101 472 L74 469 L47 463 L23 454 L3 442 L-14 429 L-28 414 L-40 398 L-51 382 L-63 366 L-74 348 L-86 330 L-95 311 L-99 290 L-97 270 L-86 251 L-66 235 L-38 223 L-3 215 L34 212 L72 212 L106 215 L135 218 L157 219 L175 216 L189 208 L202 196 L218 180 L236 162 L260 144 L288 130 L319 120 L352 116 L384 118 L413 125 L439 136 L461 150 L481 166 L498 181 L515 196 L530 212 L545 227 L558 243 L567 260 L570 278 L568 296 L560 314 L546 330Z"/>
+<path d="M580 330 L563 347 L545 361 L530 375 L519 389 L513 404 L513 421 L515 442 L518 465 L517 491 L510 517 L495 540 L471 559 L440 571 L403 575 L364 572 L326 563 L291 549 L260 534 L233 520 L210 508 L187 501 L163 497 L136 496 L107 496 L75 495 L43 492 L11 486 L-17 475 L-41 462 L-61 446 L-76 428 L-89 409 L-100 390 L-111 371 L-122 351 L-132 330 L-139 308 L-142 286 L-137 264 L-123 243 L-100 225 L-68 212 L-29 203 L12 200 L52 200 L89 203 L120 205 L144 204 L162 199 L177 188 L192 172 L210 151 L232 129 L260 109 L293 91 L330 80 L369 77 L406 80 L439 90 L468 105 L492 123 L513 142 L531 161 L547 179 L563 197 L578 215 L591 234 L600 253 L604 272 L602 292 L594 312 L580 330Z"/>
+<path d="M1394 420 L1394 422 L1393 425 L1392 427 L1391 429 L1389 431 L1388 434 L1386 436 L1384 438 L1381 439 L1378 441 L1374 441 L1370 442 L1366 441 L1362 440 L1358 439 L1355 438 L1352 437 L1350 437 L1348 437 L1345 437 L1342 439 L1338 440 L1334 441 L1330 442 L1325 442 L1321 442 L1317 440 L1315 439 L1313 436 L1312 434 L1313 431 L1313 428 L1314 426 L1314 424 L1315 422 L1315 420 L1314 418 L1314 416 L1314 414 L1315 412 L1316 410 L1318 408 L1320 407 L1322 406 L1325 404 L1327 403 L1329 401 L1331 400 L1333 398 L1336 396 L1339 394 L1342 392 L1346 391 L1350 391 L1354 392 L1358 393 L1361 395 L1363 398 L1364 401 L1366 403 L1366 405 L1367 407 L1369 408 L1371 409 L1374 410 L1377 410 L1381 411 L1385 412 L1388 414 L1391 415 L1393 418 L1394 420Z"/>
+<path d="M1440 420 L1440 425 L1438 430 L1435 434 L1432 439 L1428 443 L1424 447 L1420 451 L1415 454 L1410 457 L1403 460 L1396 461 L1388 462 L1380 461 L1373 459 L1366 457 L1360 455 L1355 454 L1350 453 L1345 454 L1340 456 L1334 458 L1326 461 L1317 464 L1308 465 L1299 466 L1290 464 L1283 462 L1278 458 L1275 453 L1275 447 L1275 442 L1277 437 L1278 432 L1280 428 L1280 424 L1280 420 L1279 416 L1279 412 L1279 408 L1280 404 L1282 400 L1285 397 L1290 394 L1294 391 L1299 388 L1303 385 L1308 382 L1312 379 L1317 375 L1322 372 L1328 368 L1335 365 L1342 363 L1350 363 L1358 365 L1365 368 L1371 372 L1375 377 L1378 382 L1380 387 L1382 391 L1384 394 L1388 396 L1393 398 L1399 399 L1406 400 L1415 401 L1423 403 L1430 407 L1435 411 L1439 415 L1440 420Z"/>
+<path d="M1489 420 L1487 427 L1483 435 L1478 441 L1472 448 L1465 454 L1459 459 L1452 465 L1445 470 L1436 474 L1427 477 L1416 479 L1405 480 L1394 479 L1383 477 L1373 475 L1365 472 L1357 471 L1350 471 L1343 472 L1334 475 L1325 479 L1313 484 L1300 488 L1285 490 L1271 490 L1259 488 L1248 484 L1241 477 L1237 469 L1237 461 L1238 453 L1241 445 L1244 438 L1246 431 L1247 426 L1247 420 L1246 414 L1245 408 L1244 402 L1246 396 L1248 390 L1253 385 L1259 380 L1265 376 L1272 372 L1279 367 L1286 363 L1293 358 L1300 353 L1308 348 L1317 343 L1327 339 L1338 336 L1350 336 L1361 339 L1372 343 L1380 349 L1387 357 L1391 364 L1395 371 L1398 377 L1402 381 L1408 384 L1416 386 L1426 387 L1438 388 L1451 391 L1463 394 L1474 399 L1482 405 L1487 413 L1489 420Z"/>
+<path d="M1538 420 L1535 430 L1528 440 L1519 448 L1510 456 L1500 464 L1491 471 L1481 477 L1471 483 L1460 489 L1448 493 L1435 496 L1421 497 L1407 496 L1393 494 L1381 492 L1370 490 L1360 489 L1350 489 L1340 492 L1328 497 L1315 502 L1299 508 L1280 513 L1261 516 L1242 516 L1226 513 L1212 506 L1204 497 L1199 486 L1199 474 L1202 463 L1206 453 L1211 443 L1214 435 L1215 427 L1215 420 L1213 413 L1212 405 L1211 397 L1211 388 L1214 380 L1220 373 L1227 366 L1236 360 L1246 355 L1255 349 L1264 344 L1274 338 L1284 331 L1294 324 L1306 318 L1320 313 L1335 310 L1350 310 L1365 313 L1378 319 L1390 328 L1398 337 L1405 347 L1410 356 L1414 363 L1420 368 L1429 371 L1440 373 L1455 374 L1472 376 L1490 379 L1507 384 L1521 391 L1531 400 L1537 410 L1538 420Z"/>
+<path d="M1587 420 L1581 433 L1571 444 L1559 455 L1546 464 L1532 473 L1519 481 L1507 489 L1495 496 L1482 502 L1468 508 L1452 511 L1436 513 L1419 513 L1403 512 L1388 510 L1375 508 L1362 508 L1350 510 L1337 514 L1322 520 L1304 527 L1283 535 L1260 541 L1236 544 L1212 543 L1192 538 L1176 529 L1166 516 L1162 502 L1163 488 L1167 473 L1174 460 L1180 448 L1184 438 L1186 429 L1185 420 L1183 411 L1179 401 L1177 391 L1177 381 L1180 371 L1187 361 L1196 352 L1206 345 L1218 338 L1230 331 L1242 324 L1254 317 L1267 309 L1281 301 L1296 293 L1313 288 L1331 285 L1350 285 L1368 289 L1385 296 L1399 306 L1410 318 L1418 329 L1424 339 L1431 348 L1440 353 L1451 357 L1467 359 L1486 360 L1508 363 L1531 367 L1552 374 L1570 383 L1582 394 L1588 407 L1587 420Z"/>
+<path d="M1636 420 L1627 435 L1613 449 L1596 461 L1578 472 L1561 482 L1545 490 L1530 499 L1516 507 L1501 515 L1486 521 L1469 526 L1451 529 L1432 530 L1414 530 L1397 529 L1380 528 L1365 529 L1350 532 L1333 538 L1315 546 L1292 555 L1267 563 L1238 570 L1209 572 L1182 570 L1158 563 L1140 551 L1129 536 L1126 518 L1128 500 L1135 483 L1144 467 L1152 453 L1157 441 L1159 430 L1157 420 L1153 409 L1148 398 L1145 386 L1143 373 L1146 361 L1153 349 L1163 338 L1176 329 L1190 320 L1205 312 L1220 304 L1235 295 L1250 286 L1267 277 L1285 269 L1306 263 L1328 259 L1350 260 L1372 265 L1391 273 L1408 285 L1421 298 L1431 311 L1440 323 L1449 332 L1460 338 L1475 342 L1495 344 L1519 346 L1546 349 L1573 355 L1599 363 L1619 375 L1633 389 L1638 404 L1636 420Z"/>
+<path d="M1682 420 L1669 437 L1651 453 L1629 467 L1607 479 L1587 489 L1568 499 L1551 508 L1535 517 L1520 526 L1503 534 L1485 540 L1466 545 L1445 548 L1425 549 L1405 549 L1387 550 L1369 553 L1350 557 L1330 565 L1307 574 L1280 584 L1249 593 L1216 600 L1182 601 L1151 598 L1124 588 L1105 573 L1094 554 L1091 533 L1096 512 L1105 491 L1116 473 L1126 457 L1133 444 L1134 432 L1131 420 L1125 408 L1118 394 L1112 380 L1109 365 L1111 350 L1118 336 L1130 324 L1144 312 L1161 302 L1179 293 L1197 283 L1215 274 L1233 264 L1253 254 L1275 245 L1299 238 L1324 235 L1350 235 L1375 241 L1398 251 L1417 264 L1433 278 L1445 293 L1456 305 L1467 315 L1482 322 L1500 326 L1525 328 L1553 331 L1585 335 L1617 342 L1646 353 L1669 367 L1683 383 L1688 402 L1682 420Z"/>
+<path d="M1727 420 L1709 440 L1686 457 L1660 472 L1633 484 L1609 496 L1588 506 L1570 516 L1553 527 L1537 537 L1520 547 L1502 555 L1481 562 L1460 567 L1437 570 L1415 572 L1394 575 L1372 579 L1350 585 L1326 594 L1298 604 L1266 615 L1231 624 L1193 630 L1155 631 L1120 625 L1092 612 L1071 594 L1061 572 L1060 547 L1067 522 L1079 499 L1093 479 L1104 461 L1111 446 L1111 433 L1107 420 L1098 406 L1088 391 L1079 375 L1074 357 L1075 340 L1082 323 L1095 308 L1112 295 L1131 283 L1152 273 L1173 262 L1195 252 L1216 241 L1240 230 L1265 221 L1292 213 L1321 210 L1350 211 L1378 217 L1404 228 L1426 242 L1444 258 L1459 274 L1472 288 L1487 298 L1504 305 L1527 310 L1555 312 L1589 315 L1626 321 L1662 329 L1694 342 L1718 358 L1732 378 L1735 399 L1727 420Z"/></svg>
+    <div class="wrap">
+      <h1 class="serif">Begagnad skidutrustning, <em>samlad på ett ställe.</em></h1>
+      <p>Skidor, pjäxor, snowboards, hjälmar och kläder för dam, herr och barn – hämtat från flera annonsplatser och uppdaterat varje timme.</p>
+      <div class="facts" id="facts"></div>
+    </div>
+  </section>
+  <section class="wrap shelf">
+    <h2 class="serif">Utforska</h2>
+    <div class="tiles" id="tiles"></div>
+  </section>
+</main>
+
+<section class="wrap pagehead" id="pagehead" hidden>
+  <div class="crumbs" id="crumbs"></div>
+  <h1 class="serif" id="h1"></h1>
+  <div class="subs" id="subs"></div>
 </section>
 
-<div class="wrap" id="tileWrap"><div class="tiles" id="tiles"></div></div>
+<div class="wrap layout">
+  <aside id="filters" aria-label="Filter">
+    <div class="fg"><h3>Pris</h3>
+      <div class="pair"><input id="pmin" type="number" min="0" inputmode="numeric" placeholder="Från kr" aria-label="Lägsta pris"><input id="pmax" type="number" min="0" inputmode="numeric" placeholder="Till kr" aria-label="Högsta pris"></div></div>
+    <div class="fg"><h3>Längd</h3>
+      <div class="pair"><input id="lmin" type="number" min="80" max="200" inputmode="numeric" placeholder="Från cm" aria-label="Kortaste längd"><input id="lmax" type="number" min="80" max="200" inputmode="numeric" placeholder="Till cm" aria-label="Längsta längd"></div></div>
+    <div class="fg"><h3>Skick</h3><div id="conds"></div></div>
+    <div class="fg"><h3>Köpsätt</h3><label class="check"><input type="checkbox" id="buynow"> Bara köp nu</label></div>
+    <div class="fg"><button class="linkbtn" id="reset" type="button">Rensa alla filter</button>
+      <p class="note">Dam, herr och barn läses av från annonsens rubrik och storlek. Annonser utan sådan uppgift syns under Alla.</p></div>
+  </aside>
 
-<nav class="nav" aria-label="Kategorier">
-  <div class="wrap"><div class="tabs" id="tabs"></div></div>
-</nav>
-
-<div class="wrap">
-  <div class="subs" id="subs"></div>
-  <div class="main">
-    <aside id="filters" aria-label="Filter">
-      <h3>Filtrera</h3>
-      <div class="f"><label class="t">Pris (kr)</label>
-        <div class="pair"><input id="pmin" type="number" min="0" inputmode="numeric" placeholder="Från" aria-label="Lägsta pris"><input id="pmax" type="number" min="0" inputmode="numeric" placeholder="Till" aria-label="Högsta pris"></div></div>
-      <div class="f"><label class="t">Längd (cm)</label>
-        <div class="pair"><input id="lmin" type="number" min="80" max="200" inputmode="numeric" placeholder="Från" aria-label="Kortaste längd"><input id="lmax" type="number" min="80" max="200" inputmode="numeric" placeholder="Till" aria-label="Längsta längd"></div></div>
-      <div class="f"><label class="t">Skick</label><div id="conds"></div></div>
-      <div class="f"><label class="t">Visa bara</label>
-        <label class="check"><input type="checkbox" id="buynow"> Köp nu</label>
-        <label class="check"><input type="checkbox" id="kids"> Barn & junior</label></div>
-      <button class="reset" id="reset" type="button">Rensa filter</button>
-    </aside>
-
-    <section aria-live="polite">
-      <div class="head">
-        <div><h2 id="h2">Alla annonser</h2><div class="meta" id="meta">Laddar annonser …</div></div>
-        <div class="sort">
-          <button class="filterbtn" id="filterbtn" type="button" aria-expanded="false">Filter</button>
-          <select id="sort" aria-label="Sortering">
-            <option value="ending">Slutar snart</option>
-            <option value="cheap">Lägst pris</option>
-            <option value="expensive">Högst pris</option>
-          </select>
-        </div>
+  <section aria-live="polite">
+    <div class="toolbar">
+      <span class="meta" id="meta">Laddar annonser …</span>
+      <div>
+        <button class="fbtn" id="fbtn" type="button" aria-expanded="false">Filter</button>
+        <select id="sort" aria-label="Sortering">
+          <option value="ending">Slutar snart</option>
+          <option value="cheap">Lägst pris</option>
+          <option value="expensive">Högst pris</option>
+        </select>
       </div>
-      <div class="grid" id="grid"></div>
-      <button class="more" id="more" type="button" hidden>Visa fler</button>
-    </section>
-  </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button class="more" id="more" type="button" hidden>Visa fler</button>
+  </section>
 </div>
 
-<footer><div class="wrap">
-  Skidsök samlar annonser från flera källor. Just nu kommer annonserna från <a href="https://www.tradera.com" rel="noopener">Tradera</a> via Traderas officiella API.
-  Köp och budgivning sker alltid hos källan. Priset visar köp nu-pris eller ledande bud vid senaste uppdateringen.
-</div></footer>
+<footer>
+  <div class="wrap">
+    <span class="logo serif">Skidsök</span>
+    <p>Skidsök samlar annonser för begagnad skid- och snowboardutrustning. Just nu kommer annonserna från <a href="https://www.tradera.com" rel="noopener">Tradera</a> via Traderas officiella API. Köp och budgivning sker alltid hos källan. Priset visar köp nu-pris eller ledande bud vid senaste uppdateringen.</p>
+  </div>
+</footer>
 
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const slug = s => s.toLowerCase().replace(/å|ä/g,"a").replace(/ö/g,"o").replace(/&/g,"och").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const kr = n => n == null ? "Pris saknas" : n.toLocaleString("sv-SE") + " kr";
-const ICON = {
-  skidor:'<path d="M7 3l3 18M14 3l3 18" stroke-width="2.2"/><path d="M5 9h7M12 9h7" stroke-width="1.6"/>',
-  snowboard:'<rect x="9" y="2" width="6" height="20" rx="3" stroke-width="2"/><path d="M9 8h6M9 16h6" stroke-width="1.6"/>',
-  klader:'<path d="M8 3l-5 4 2 4 2-1v11h10V10l2 1 2-4-5-4-2 2h-4z" stroke-width="1.8" stroke-linejoin="round"/>',
-  hjalmar:'<path d="M3 15a9 9 0 0118 0v2H3z" stroke-width="1.8"/><rect x="6" y="11" width="12" height="4" rx="2" stroke-width="1.6"/>',
-  ovrigt:'<rect x="4" y="7" width="16" height="13" rx="2" stroke-width="1.8"/><path d="M9 7V4h6v3" stroke-width="1.8"/>'
-};
-const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">${ICON[id]||ICON.ovrigt}</svg>`;
+const slug = s => s.toLowerCase().replace(/[åä]/g,"a").replace(/ö/g,"o").replace(/&/g,"och").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const nf = n => n.toLocaleString("sv-SE");
 const PAGE = 48;
-let all = [], sections = [], shown = PAGE, updated = "";
+const GENDERS = [["", "Alla"], ["dam", "Dam"], ["herr", "Herr"], ["barn", "Barn"]];
+let all = [], sections = [], shown = PAGE, gender = "", updated = "";
 
-function route() {
-  const [sec = "", sub = ""] = decodeURIComponent(location.hash.slice(1)).split("/");
-  return { sec, sub };
-}
+const route = () => { const [sec = "", sub = ""] = decodeURIComponent(location.hash.slice(1)).split("/"); return { sec, sub }; };
 
-function timeLeft(iso) {
-  const ms = new Date(iso) - Date.now();
+function left(iso) {
+  const ms = new Date(iso) - Date.now(), h = ms / 36e5;
   if (ms <= 0) return ["Avslutad", false];
-  const h = ms / 36e5;
-  if (h < 1) return [`${Math.ceil(ms / 6e4)} min kvar`, true];
+  if (h < 1) return [`Slutar om ${Math.ceil(ms / 6e4)} min`, true];
   if (h < 24) return [`${Math.floor(h)} h kvar`, h < 3];
   return [`${Math.floor(h / 24)} d kvar`, false];
 }
 
-function baseFilter(l) {
-  const q = $("q").value.trim().toLowerCase();
-  const words = q ? q.split(/\s+/) : [];
-  const hay = (l.title + " " + l.sub + " " + (l.lengthCm || "") + " " + (l.size || "")).toLowerCase();
+function pass(l) {
+  const words = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const hay = `${l.title} ${l.sub} ${l.lengthCm || ""} ${l.size || ""}`.toLowerCase();
   const pmin = +$("pmin").value || 0, pmax = +$("pmax").value || Infinity;
   const lmin = +$("lmin").value || 0, lmax = +$("lmax").value || Infinity;
   const conds = [...document.querySelectorAll("#conds input:checked")].map(i => i.value);
   return new Date(l.endDate) > Date.now()
     && words.every(w => hay.includes(w))
+    && (!gender || l.gender === gender || (l.gender === "unisex" && gender !== "barn"))
     && (l.price == null ? !$("pmin").value && !$("pmax").value : l.price >= pmin && l.price <= pmax)
     && (!$("lmin").value && !$("lmax").value || (l.lengthCm != null && l.lengthCm >= lmin && l.lengthCm <= lmax))
     && (!conds.length || conds.includes(l.condition || "Okänt"))
-    && (!$("buynow").checked || l.buyNow)
-    && (!$("kids").checked || l.kids);
+    && (!$("buynow").checked || l.buyNow);
 }
 
-function render(resetPage = true) {
-  if (resetPage) shown = PAGE;
+function render(reset = true) {
+  if (reset) shown = PAGE;
   const { sec, sub } = route();
-  const secObj = sections.find(s => s.id === sec);
-  const base = all.filter(baseFilter);
+  const S = sections.find(s => s.id === sec);
+  const base = all.filter(pass);
+  const count = {}; base.forEach(l => count[l.section] = (count[l.section] || 0) + 1);
 
-  // Huvudkategorier med antal
-  const bySec = {}; base.forEach(l => bySec[l.section] = (bySec[l.section] || 0) + 1);
-  $("tabs").innerHTML = `<a class="tab" href="#" ${!secObj ? 'aria-current="page"' : ""}>Alla<small>${base.length}</small></a>` +
-    sections.map(s => `<a class="tab" href="#${s.id}" ${s.id === sec ? 'aria-current="page"' : ""}>${esc(s.name)}<small>${bySec[s.id] || 0}</small></a>`).join("");
+  $("cats").innerHTML = `<a class="cat" href="#" ${!S ? 'aria-current="page"' : ""}>Alla</a>` +
+    sections.map(s => `<a class="cat" href="#${s.id}" ${s.id === sec ? 'aria-current="page"' : ""}>${esc(s.name)}</a>`).join("");
+  $("seg").innerHTML = GENDERS.map(([v, n]) => `<button type="button" data-g="${v}" aria-pressed="${gender === v}">${n}</button>`).join("");
 
-  // Startsidans rutor
-  $("tileWrap").hidden = !!secObj;
-  $("tiles").innerHTML = sections.map(s => `<a class="tile" href="#${s.id}">${icon(s.id)}<b>${esc(s.name)}</b><span>${(bySec[s.id] || 0).toLocaleString("sv-SE")} annonser</span></a>`).join("");
+  const home = !S && !$("q").value.trim();
+  $("home").hidden = !home;
+  $("pagehead").hidden = home;
+  if (home) {
+    $("tiles").innerHTML = sections.map(s => {
+      const pic = all.find(l => l.section === s.id && l.image && (!gender || l.gender === gender)) || all.find(l => l.section === s.id && l.image);
+      return `<a class="tile" href="#${s.id}">${pic ? `<img src="${esc(pic.image)}" alt="" loading="lazy">` : ""}<div><b>${esc(s.name)}</b><span>${nf(count[s.id] || 0)} annonser</span></div></a>`;
+    }).join("");
+  }
 
-  // Underkategorier
-  let rows = secObj ? base.filter(l => l.section === sec) : base;
-  if (secObj) {
+  let rows = S ? base.filter(l => l.section === sec) : base;
+  let subName = "";
+  if (S) {
     const bySub = {}; rows.forEach(l => bySub[l.sub] = (bySub[l.sub] || 0) + 1);
     const names = Object.keys(bySub).sort((a, b) => (a === "Övrigt") - (b === "Övrigt") || bySub[b] - bySub[a]);
-    $("subs").innerHTML = `<a class="chip" href="#${sec}" ${!sub ? 'aria-current="page"' : ""}>Alla<small>${rows.length}</small></a>` +
-      names.map(n => `<a class="chip" href="#${sec}/${slug(n)}" ${slug(n) === sub ? 'aria-current="page"' : ""}>${esc(n)}<small>${bySub[n]}</small></a>`).join("");
+    subName = names.find(n => slug(n) === sub) || "";
+    $("subs").innerHTML = `<a class="sub" href="#${sec}" ${!subName ? 'aria-current="page"' : ""}>Alla<small>${nf(rows.length)}</small></a>` +
+      names.map(n => `<a class="sub" href="#${sec}/${slug(n)}" ${n === subName ? 'aria-current="page"' : ""}>${esc(n)}<small>${nf(bySub[n])}</small></a>`).join("");
+    if (subName) rows = rows.filter(l => l.sub === subName);
   } else $("subs").innerHTML = "";
-  const subName = secObj && sub ? (rows.find(l => slug(l.sub) === sub) || {}).sub : "";
-  if (sub) rows = rows.filter(l => slug(l.sub) === sub);
+  const gName = (GENDERS.find(g => g[0] === gender) || [])[1];
+  $("crumbs").innerHTML = `<a href="#">Skidsök</a>${S ? ` / <a href="#${sec}">${esc(S.name)}</a>` : ""}${subName ? ` / ${esc(subName)}` : ""}`;
+  $("h1").textContent = $("q").value.trim() && !S ? `Sökresultat för ”${$("q").value.trim()}”` : (subName || (S ? S.name : "Alla annonser")) + (gender ? ` · ${gName}` : "");
+  document.title = (S ? `${subName || S.name} – ` : "") + "Skidsök";
 
-  // Rubriker
-  $("hero").classList.toggle("small", !!secObj);
-  $("title").textContent = secObj ? (subName || secObj.name) : "All begagnad skidutrustning på ett ställe";
-  $("lead").textContent = secObj ? `Begagnat inom ${secObj.name.toLowerCase()}${subName ? " › " + subName.toLowerCase() : ""}, samlat från flera källor.` : "Skidor, pjäxor, snowboards, hjälmar och kläder – samlat från flera källor och uppdaterat varje timme.";
-  $("h2").textContent = subName || (secObj ? secObj.name : "Alla annonser");
-  document.title = (subName || (secObj && secObj.name) ? `${subName || secObj.name} – ` : "") + "Skidsök";
-
-  // Sortering
   const s = $("sort").value;
   rows.sort((a, b) => s === "cheap" ? (a.price ?? 1e9) - (b.price ?? 1e9) : s === "expensive" ? (b.price ?? -1) - (a.price ?? -1) : new Date(a.endDate) - new Date(b.endDate));
-
-  $("meta").textContent = `${rows.length.toLocaleString("sv-SE")} annonser${updated}`;
-  $("grid").innerHTML = rows.length ? rows.slice(0, shown).map(card).join("") : `<div class="empty">Inga annonser matchar. Prova att ta bort ett filter eller söka bredare.</div>`;
+  $("meta").textContent = `${nf(rows.length)} annonser${updated}`;
+  $("grid").innerHTML = rows.length ? rows.slice(0, shown).map(card).join("") : `<div class="empty">Inga annonser matchar just nu. Prova att ta bort ett filter.</div>`;
   $("more").hidden = rows.length <= shown;
-  $("more").textContent = `Visa fler (${(rows.length - shown).toLocaleString("sv-SE")} kvar)`;
+  $("more").textContent = `Visa fler · ${nf(rows.length - shown)} kvar`;
 }
 
 function card(l) {
-  const [left, soon] = timeLeft(l.endDate);
-  const tags = [
-    l.lengthCm && `${l.lengthCm} cm`, l.size && `Stl ${esc(l.size)}`, l.condition && esc(l.condition), l.buyNow && "Köp nu"
-  ].filter(Boolean).map(t => `<span class="tag">${t}</span>`).join("") + (l.kids ? `<span class="tag kids">Barn</span>` : "");
+  const [t, hot] = left(l.endDate);
+  const meta = [l.condition, l.lengthCm && `${l.lengthCm} cm`, l.size && `Stl ${l.size}`].filter(Boolean).map(esc).join(" · ");
   return `<a class="card" href="${esc(l.url)}" target="_blank" rel="noopener">
-    <div class="ph">${l.image ? `<img src="${esc(l.image)}" alt="" loading="lazy">` : ""}<span class="end${soon ? " soon" : ""}">${left}</span></div>
-    <div class="body">
-      <p class="ttl">${esc(l.title)}</p>
-      <div class="tags">${tags}</div>
-      <span class="price">${kr(l.price)}</span>
-      <div class="foot"><span>${l.bids ? l.bids + " bud" : "Inga bud"}</span><span>${esc(l.source)}</span></div>
-    </div></a>`;
+    <div class="ph">${l.image ? `<img src="${esc(l.image)}" alt="" loading="lazy">` : ""}${hot ? `<span class="badge hot">${t}</span>` : l.buyNow ? `<span class="badge">Köp nu</span>` : ""}</div>
+    <span class="t">${esc(l.title)}</span>
+    <span class="m">${meta || esc(l.sub)}</span>
+    <div class="p"><b>${l.price == null ? "Pris saknas" : nf(l.price) + " kr"}</b><span>${hot ? esc(l.source) : `${t} · ${esc(l.source)}`}</span></div>
+  </a>`;
 }
 
-fetch("data.json", { cache: "no-store" }).then(r => r.json()).then(data => {
-  all = data.listings || [];
-  sections = data.sections || [];
-  updated = " · uppdaterad " + new Date(data.updated).toLocaleString("sv-SE", { dateStyle: "short", timeStyle: "short" });
-  $("total").textContent = `${all.length.toLocaleString("sv-SE")} annonser`;
+fetch("data.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+  all = d.listings || []; sections = d.sections || [];
+  updated = " · uppdaterad " + new Date(d.updated).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+  $("stat").textContent = `${nf(all.length)} annonser`;
+  $("facts").innerHTML = `<div><b>${nf(all.length)}</b><span>annonser just nu</span></div><div><b>${sections.length}</b><span>kategorier</span></div><div><b>1 h</b><span>mellan uppdateringarna</span></div>`;
   const order = ["Oanvänt", "Mycket gott skick", "Gott skick", "Okej skick", "Defekt", "Okänt"];
   const conds = [...new Set(all.map(l => l.condition || "Okänt"))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
   $("conds").innerHTML = conds.map(c => `<label class="check"><input type="checkbox" value="${esc(c)}"> ${esc(c)}</label>`).join("");
-  $("conds").addEventListener("change", () => render());
   render();
 }).catch(() => { $("meta").textContent = "Kunde inte ladda annonserna just nu. Försök igen om en stund."; });
 
-["q","pmin","pmax","lmin","lmax","buynow","kids","sort"].forEach(id => $(id).addEventListener("input", () => render()));
-addEventListener("hashchange", () => { render(); document.querySelector(".nav").scrollIntoView({ block: "start" }); });
+document.addEventListener("input", e => { if (e.target.closest("#filters, .search, .toolbar")) render(); });
+$("seg").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) { gender = b.dataset.g; render(); } });
+addEventListener("hashchange", () => { render(); scrollTo({ top: 0 }); });
 $("more").addEventListener("click", () => { shown += PAGE; render(false); });
-$("reset").addEventListener("click", () => {
-  ["pmin","pmax","lmin","lmax"].forEach(id => $(id).value = "");
-  document.querySelectorAll("#filters input[type=checkbox]").forEach(c => c.checked = false);
-  render();
-});
-$("filterbtn").addEventListener("click", e => {
-  const open = $("filters").classList.toggle("open");
-  e.currentTarget.setAttribute("aria-expanded", open);
-});
+$("reset").addEventListener("click", () => { document.querySelectorAll("#filters input").forEach(i => i.type === "checkbox" ? i.checked = false : i.value = ""); render(); });
+$("fbtn").addEventListener("click", e => e.currentTarget.setAttribute("aria-expanded", $("filters").classList.toggle("open")));
 }
 </script>
 </body>
