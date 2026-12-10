@@ -18,6 +18,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from kategorier import SEKTIONER, ar_barn, kategorisera
+
 ROOT = Path(__file__).resolve().parent.parent
 BASE = os.environ.get("TRADERA_BASE", "https://api.tradera.com/v4")
 ROOT_CATEGORY = 343077          # "Alpint" på Tradera (skidkläder, slalom, hjälmar, snowboard ...)
@@ -88,7 +90,7 @@ def category_names() -> dict[int, list[str]]:
     return out
 
 
-LENGTH_RE = re.compile(r"(?<!\d)(\d{2,3})\s?cm\b", re.I)
+LENGTH_RE = re.compile(r"(?<!\d)(\d{2,3})\]?\s?cm\b", re.I)
 SIZE_RE = re.compile(r"\b(?:stl\.?|storlek|size|str\.?|mondo)\s*:?\s*(\d{2}(?:[.,]5)?)", re.I)
 
 
@@ -101,8 +103,11 @@ def parse_length(text: str) -> int | None:
     return None
 
 
+MONDO_RE = re.compile(r"(\d{2}(?:[.,]5)?)\]?\s?mondo", re.I)
+
+
 def parse_size(text: str) -> str | None:
-    m = SIZE_RE.search(text)
+    m = SIZE_RE.search(text) or MONDO_RE.search(text)
     return m.group(1).replace(",", ".") if m else None
 
 
@@ -125,11 +130,14 @@ def to_listing(item: dict, cats: dict[int, list[str]]) -> dict:
     title = (item.get("shortDescription") or "").strip()
     path = cats.get(item.get("categoryId"), [])
     price = item.get("buyItNowPrice") or item.get("maxBid") or item.get("nextBid")
+    tradera_grupp = path[1] if len(path) > 1 else ""
+    sektion, under = kategorisera(tradera_grupp, title)
     return {
         "id": item.get("id"),
         "title": title,
-        "category": " › ".join(path[1:]) if len(path) > 1 else (path[0] if path else ""),
-        "group": path[1] if len(path) > 1 else "Övrigt",
+        "section": sektion,
+        "sub": under,
+        "kids": ar_barn(title),
         "price": price,
         "buyNow": item.get("buyItNowPrice"),
         "bids": item.get("bidCount") or 0,
@@ -172,6 +180,7 @@ def main() -> None:
     out = {
         "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "count": len(listings),
+        "sections": [{"id": i, "name": n} for i, n in SEKTIONER],
         "listings": listings,
     }
     (ROOT / "site" / "data.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")

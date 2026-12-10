@@ -8,6 +8,7 @@ kategori, pris och längd. Varje annons länkar till Tradera, där köpet sker.
 
 | Fil | Vad den gör |
 |---|---|
+| `scripts/kategorier.py` | Skidsöks egna kategorier och underkategorier. Lägg till sökord här om något hamnar fel. |
 | `scripts/fetch_tradera.py` | Hämtar annonser från Tradera och sparar dem i `site/data.json`. Behöver inga extra paket. |
 | `site/index.html` | Själva sajten: sökruta, filter, sortering och annonskort. |
 | `.github/workflows/uppdatera.yml` | Får GitHub att hämta nya annonser varje timme och publicera sajten gratis. |

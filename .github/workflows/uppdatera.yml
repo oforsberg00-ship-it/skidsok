@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "17 * * * *"     # varje timme
   workflow_dispatch:          # gör att du kan köra den manuellt från GitHub
+  push:
+    branches: [main]          # publicera direkt när ny kod laddas upp
 
 permissions:
   contents: read

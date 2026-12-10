@@ -4,125 +4,306 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skidsök – all begagnad skidutrustning på ett ställe</title>
-<meta name="description" content="Sök bland begagnade skidor, pjäxor, hjälmar, snowboards och skidkläder från flera källor på ett ställe.">
+<meta name="description" content="Sök bland begagnade skidor, pjäxor, snowboards, hjälmar och skidkläder från flera källor på ett ställe. Uppdateras varje timme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f6f8fb; --card:#fff; --ink:#14213d; --muted:#5c677d; --accent:#1d6fe0; --line:#e3e8ef; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:var(--ink); color:#fff; padding:28px 20px 22px; }
-  header h1 { margin:0; font-size:28px; letter-spacing:-.5px; }
-  header p { margin:6px 0 0; color:#c9d3e6; }
-  .wrap { max-width:1200px; margin:0 auto; }
-  .filters { display:grid; grid-template-columns:2fr 1.2fr 1fr 1fr 1fr 1fr 1.2fr; gap:10px; padding:16px 20px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2; }
-  .filters input, .filters select { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:15px; background:#fff; }
-  .meta { padding:12px 20px; color:var(--muted); font-size:14px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; padding:0 20px 40px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; display:flex; flex-direction:column; transition:box-shadow .15s; }
-  .card:hover { box-shadow:0 6px 18px rgba(20,33,61,.12); }
-  .card img { width:100%; aspect-ratio:1/1; object-fit:cover; background:#eef1f6; }
-  .body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px; flex:1; }
-  .title { font-size:15px; line-height:1.3; margin:0; }
-  .cat { font-size:12px; color:var(--muted); }
-  .price { font-weight:700; font-size:17px; margin-top:auto; }
-  .row { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
-  .tag { display:inline-block; font-size:11px; padding:2px 6px; border-radius:6px; background:#eaf1ff; color:var(--accent); margin-right:4px; }
-  .empty { padding:40px 20px; text-align:center; color:var(--muted); }
-  footer { padding:24px 20px 40px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); background:#fff; }
-  @media (max-width:900px) { .filters { grid-template-columns:1fr 1fr; position:static; } .filters .q { grid-column:1/-1; } }
+/* IDÉ: en pistskylt – tydliga skyltar, snövit grund, fjällblått och röd markering.
+   BILD: fjällsiluett i toppen. TYP: Barlow Condensed för rubriker, Barlow för text. */
+:root{
+  --snow:#f7f9fc; --card:#fff; --ink:#0f1b2d; --muted:#5b6b80; --line:#e2e8f0;
+  --blue:#1257c9; --blue-soft:#e8f0fe; --red:#d7263d; --shadow:0 8px 24px rgba(15,27,45,.10);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.2px}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(3vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Toppfält */
+.top{background:var(--ink);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-size:28px;font-weight:700;text-decoration:none;white-space:nowrap}
+.brand svg{width:34px;height:34px}
+.search{flex:1;display:flex;align-items:center;background:#fff;border-radius:10px;padding:0 12px;max-width:640px}
+.search svg{width:20px;height:20px;color:var(--muted);flex:none}
+.search input{border:0;outline:0;padding:12px 10px;width:100%;font-size:16px;background:transparent}
+.top .count{color:#b9c6da;font-size:14px;white-space:nowrap}
+@media (max-width:700px){.top .wrap{flex-wrap:wrap;padding-block:10px;gap:10px}.search{order:3;flex-basis:100%;max-width:none}.top .count{margin-left:auto}}
+
+/* Hero */
+.hero{position:relative;background:linear-gradient(180deg,#dbe8fb 0%,var(--snow) 100%);overflow:hidden}
+.hero .wrap{position:relative;z-index:1;padding-block:44px 120px}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.03;margin:0 0 10px;max-width:14ch;text-wrap:balance}
+.hero p{margin:0;color:var(--muted);font-size:18px;max-width:46ch}
+.hero svg.ridge{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px}
+.hero.small .wrap{padding-block:22px 70px}.hero.small h1{font-size:clamp(28px,4vw,40px);max-width:none}.hero.small svg.ridge{height:90px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:-80px;position:relative;z-index:2}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}
+.tile svg{width:36px;height:36px;color:var(--blue)}
+.tile b{font-family:"Barlow Condensed";font-size:21px}
+.tile span{color:var(--muted);font-size:14px}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile:first-child{grid-column:1/-1}}
+
+/* Kategorimeny */
+.nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:14px 14px 12px;text-decoration:none;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tab small{font-weight:500;margin-left:4px;color:#8a98ab}
+.tab[aria-current=page]{color:var(--ink);border-color:var(--blue)}
+.subs{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 4px}
+.chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;text-decoration:none;font-size:15px;white-space:nowrap}
+.chip small{color:var(--muted);margin-left:4px}
+.chip[aria-current=page]{background:var(--ink);color:#fff;border-color:var(--ink)}.chip[aria-current=page] small{color:#c9d3e6}
+
+/* Innehåll */
+.main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding-block:20px 56px}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+aside{align-self:start;position:sticky;top:64px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+aside h3{font-size:20px;margin:0 0 12px}
+.f{margin-bottom:18px}.f label.t{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f input[type=number],.sort select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff}
+.check{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:15px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--blue)}
+.reset{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600}
+.filterbtn{display:none}
+@media (max-width:900px){aside{display:none;position:static}aside.open{display:block}.filterbtn{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer}}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.head h2{font-size:30px;margin:0;line-height:1.1}
+.head .meta{color:var(--muted);font-size:14px}
+.sort{display:flex;gap:8px;align-items:center}
+.sort select{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.ph{position:relative;aspect-ratio:1/1;background:#eef2f7}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .end{position:absolute;left:8px;bottom:8px;background:rgba(15,27,45,.82);color:#fff;font-size:12px;padding:3px 8px;border-radius:6px}
+.ph .end.soon{background:var(--red)}
+.body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ttl{font-size:15px;line-height:1.3;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:12px;padding:2px 7px;border-radius:6px;background:var(--blue-soft);color:var(--blue);white-space:nowrap}
+.tag.kids{background:#fff1e6;color:#b4530b}
+.price{font-family:"Barlow Condensed";font-weight:700;font-size:24px;margin-top:auto;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.more{display:block;margin:24px auto 0;padding:12px 22px;border-radius:10px;border:0;background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
+.empty{padding:48px 16px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:14px}
+footer{background:#fff;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{padding-block:28px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>Skidsök</h1>
-  <p>All begagnad skid- och snowboardutrustning på ett ställe.</p>
-</div></header>
 
-<div class="filters wrap" role="search">
-  <input class="q" id="q" type="search" placeholder="Sök, t.ex. Atomic, pjäxor, Burton …" aria-label="Sök">
-  <select id="group" aria-label="Kategori"><option value="">Alla kategorier</option></select>
-  <input id="pmin" type="number" min="0" placeholder="Pris från" aria-label="Lägsta pris">
-  <input id="pmax" type="number" min="0" placeholder="Pris till" aria-label="Högsta pris">
-  <input id="lmin" type="number" min="80" max="200" placeholder="Längd från (cm)" aria-label="Kortaste längd">
-  <input id="lmax" type="number" min="80" max="200" placeholder="Längd till (cm)" aria-label="Längsta längd">
-  <select id="sort" aria-label="Sortering">
-    <option value="ending">Slutar snart</option>
-    <option value="cheap">Lägst pris</option>
-    <option value="expensive">Högst pris</option>
-  </select>
-</div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 34 15 12l6 9 5-7 12 20z" fill="#fff"/><path d="M15 12l-3.4 5.8 3.4-1.8 3 2z" fill="#1257c9"/></svg>
+      Skidsök
+    </a>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="q" type="search" placeholder="Sök märke, modell eller storlek – t.ex. Atomic 170" aria-label="Sök">
+    </label>
+    <span class="count" id="total"></span>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <div class="wrap">
+    <h1 id="title">All begagnad skidutrustning på ett ställe</h1>
+    <p id="lead">Skidor, pjäxor, snowboards, hjälmar och kläder – samlat från flera källor och uppdaterat varje timme.</p>
+  </div>
+  <svg class="ridge" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 150V96l120-40 90 30 140-70 110 52 90-26 160 70 120-48 140 60 110-30 160 44 100-28 100 26v34z" fill="#b9cff0"/>
+    <path d="M0 150v-30l160-36 130 30 150-50 140 46 120-20 150 40 140-34 130 30 150-28 170 30v52z" fill="#fff"/>
+    <path d="M350 16l-22 30 22-10 18 12zM730 38l-18 24 18-8 15 10z" fill="#fff" opacity=".9"/>
+  </svg>
+</section>
+
+<div class="wrap" id="tileWrap"><div class="tiles" id="tiles"></div></div>
+
+<nav class="nav" aria-label="Kategorier">
+  <div class="wrap"><div class="tabs" id="tabs"></div></div>
+</nav>
 
 <div class="wrap">
-  <div class="meta" id="meta">Laddar annonser …</div>
-  <div class="grid" id="grid"></div>
+  <div class="subs" id="subs"></div>
+  <div class="main">
+    <aside id="filters" aria-label="Filter">
+      <h3>Filtrera</h3>
+      <div class="f"><label class="t">Pris (kr)</label>
+        <div class="pair"><input id="pmin" type="number" min="0" inputmode="numeric" placeholder="Från" aria-label="Lägsta pris"><input id="pmax" type="number" min="0" inputmode="numeric" placeholder="Till" aria-label="Högsta pris"></div></div>
+      <div class="f"><label class="t">Längd (cm)</label>
+        <div class="pair"><input id="lmin" type="number" min="80" max="200" inputmode="numeric" placeholder="Från" aria-label="Kortaste längd"><input id="lmax" type="number" min="80" max="200" inputmode="numeric" placeholder="Till" aria-label="Längsta längd"></div></div>
+      <div class="f"><label class="t">Skick</label><div id="conds"></div></div>
+      <div class="f"><label class="t">Visa bara</label>
+        <label class="check"><input type="checkbox" id="buynow"> Köp nu</label>
+        <label class="check"><input type="checkbox" id="kids"> Barn & junior</label></div>
+      <button class="reset" id="reset" type="button">Rensa filter</button>
+    </aside>
+
+    <section aria-live="polite">
+      <div class="head">
+        <div><h2 id="h2">Alla annonser</h2><div class="meta" id="meta">Laddar annonser …</div></div>
+        <div class="sort">
+          <button class="filterbtn" id="filterbtn" type="button" aria-expanded="false">Filter</button>
+          <select id="sort" aria-label="Sortering">
+            <option value="ending">Slutar snart</option>
+            <option value="cheap">Lägst pris</option>
+            <option value="expensive">Högst pris</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <button class="more" id="more" type="button" hidden>Visa fler</button>
+    </section>
+  </div>
 </div>
 
 <footer><div class="wrap">
-  Annonserna kommer från <a href="https://www.tradera.com" rel="noopener">Tradera</a> via Traderas officiella API.
-  Köp och budgivning sker alltid på respektive annonsplats. Priserna visar köp nu-pris eller ledande bud vid senaste uppdateringen.
+  Skidsök samlar annonser från flera källor. Just nu kommer annonserna från <a href="https://www.tradera.com" rel="noopener">Tradera</a> via Traderas officiella API.
+  Köp och budgivning sker alltid hos källan. Priset visar köp nu-pris eller ledande bud vid senaste uppdateringen.
 </div></footer>
 
 <script>
+{
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug = s => s.toLowerCase().replace(/å|ä/g,"a").replace(/ö/g,"o").replace(/&/g,"och").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const kr = n => n == null ? "Pris saknas" : n.toLocaleString("sv-SE") + " kr";
-let all = [], updatedLabel = "";
+const ICON = {
+  skidor:'<path d="M7 3l3 18M14 3l3 18" stroke-width="2.2"/><path d="M5 9h7M12 9h7" stroke-width="1.6"/>',
+  snowboard:'<rect x="9" y="2" width="6" height="20" rx="3" stroke-width="2"/><path d="M9 8h6M9 16h6" stroke-width="1.6"/>',
+  klader:'<path d="M8 3l-5 4 2 4 2-1v11h10V10l2 1 2-4-5-4-2 2h-4z" stroke-width="1.8" stroke-linejoin="round"/>',
+  hjalmar:'<path d="M3 15a9 9 0 0118 0v2H3z" stroke-width="1.8"/><rect x="6" y="11" width="12" height="4" rx="2" stroke-width="1.6"/>',
+  ovrigt:'<rect x="4" y="7" width="16" height="13" rx="2" stroke-width="1.8"/><path d="M9 7V4h6v3" stroke-width="1.8"/>'
+};
+const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">${ICON[id]||ICON.ovrigt}</svg>`;
+const PAGE = 48;
+let all = [], sections = [], shown = PAGE, updated = "";
+
+function route() {
+  const [sec = "", sub = ""] = decodeURIComponent(location.hash.slice(1)).split("/");
+  return { sec, sub };
+}
 
 function timeLeft(iso) {
-  if (!iso) return "";
   const ms = new Date(iso) - Date.now();
-  if (ms <= 0) return "Avslutad";
-  const h = Math.floor(ms / 36e5);
-  return h >= 48 ? `${Math.floor(h / 24)} dagar kvar` : h >= 1 ? `${h} h kvar` : `${Math.ceil(ms / 6e4)} min kvar`;
+  if (ms <= 0) return ["Avslutad", false];
+  const h = ms / 36e5;
+  if (h < 1) return [`${Math.ceil(ms / 6e4)} min kvar`, true];
+  if (h < 24) return [`${Math.floor(h)} h kvar`, h < 3];
+  return [`${Math.floor(h / 24)} d kvar`, false];
 }
 
-function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-
-function render() {
+function baseFilter(l) {
   const q = $("q").value.trim().toLowerCase();
-  const group = $("group").value;
+  const words = q ? q.split(/\s+/) : [];
+  const hay = (l.title + " " + l.sub + " " + (l.lengthCm || "") + " " + (l.size || "")).toLowerCase();
   const pmin = +$("pmin").value || 0, pmax = +$("pmax").value || Infinity;
   const lmin = +$("lmin").value || 0, lmax = +$("lmax").value || Infinity;
-  const lengthFilter = $("lmin").value || $("lmax").value;
-
-  let rows = all.filter(l =>
-    (!q || (l.title + " " + l.category).toLowerCase().includes(q)) &&
-    (!group || l.group === group) &&
-    (l.price == null ? !$("pmin").value && !$("pmax").value : l.price >= pmin && l.price <= pmax) &&
-    (!lengthFilter || (l.lengthCm != null && l.lengthCm >= lmin && l.lengthCm <= lmax)) &&
-    new Date(l.endDate) > Date.now()
-  );
-
-  const s = $("sort").value;
-  rows.sort((a, b) =>
-    s === "cheap" ? (a.price ?? 1e9) - (b.price ?? 1e9) :
-    s === "expensive" ? (b.price ?? -1) - (a.price ?? -1) :
-    new Date(a.endDate) - new Date(b.endDate));
-
-  $("meta").textContent = `${rows.length.toLocaleString("sv-SE")} annonser${updatedLabel}`;
-  $("grid").innerHTML = rows.length ? rows.slice(0, 300).map(l => `
-    <a class="card" href="${esc(l.url)}" target="_blank" rel="noopener">
-      <img src="${esc(l.image)}" alt="" loading="lazy">
-      <div class="body">
-        <p class="title">${esc(l.title)}</p>
-        <span class="cat">${esc(l.category)}</span>
-        <div>${l.lengthCm ? `<span class="tag">${l.lengthCm} cm</span>` : ""}${l.size ? `<span class="tag">Stl ${esc(l.size)}</span>` : ""}${l.buyNow ? `<span class="tag">Köp nu</span>` : ""}${l.condition ? `<span class="tag">${esc(l.condition)}</span>` : ""}</div>
-        <span class="price">${kr(l.price)}</span>
-        <div class="row"><span>${l.bids ? l.bids + " bud" : "Inga bud"} · ${esc(l.source)}</span><span>${timeLeft(l.endDate)}</span></div>
-      </div>
-    </a>`).join("") : `<div class="empty">Inga annonser matchar. Prova att ta bort ett filter.</div>`;
+  const conds = [...document.querySelectorAll("#conds input:checked")].map(i => i.value);
+  return new Date(l.endDate) > Date.now()
+    && words.every(w => hay.includes(w))
+    && (l.price == null ? !$("pmin").value && !$("pmax").value : l.price >= pmin && l.price <= pmax)
+    && (!$("lmin").value && !$("lmax").value || (l.lengthCm != null && l.lengthCm >= lmin && l.lengthCm <= lmax))
+    && (!conds.length || conds.includes(l.condition || "Okänt"))
+    && (!$("buynow").checked || l.buyNow)
+    && (!$("kids").checked || l.kids);
 }
 
-fetch("data.json", { cache: "no-store" })
-  .then(r => r.json())
-  .then(data => {
-    all = data.listings || [];
-    [...new Set(all.map(l => l.group))].sort((a, b) => a.localeCompare(b, "sv"))
-      .forEach(g => $("group").insertAdjacentHTML("beforeend", `<option>${esc(g)}</option>`));
-    updatedLabel = " · uppdaterad " + new Date(data.updated).toLocaleString("sv-SE", { dateStyle: "short", timeStyle: "short" });
-    render();
-  })
-  .catch(() => { $("meta").textContent = "Kunde inte ladda annonserna. Kör scripts/fetch_tradera.py först."; });
+function render(resetPage = true) {
+  if (resetPage) shown = PAGE;
+  const { sec, sub } = route();
+  const secObj = sections.find(s => s.id === sec);
+  const base = all.filter(baseFilter);
 
-["q","group","pmin","pmax","lmin","lmax","sort"].forEach(id => $(id).addEventListener("input", render));
+  // Huvudkategorier med antal
+  const bySec = {}; base.forEach(l => bySec[l.section] = (bySec[l.section] || 0) + 1);
+  $("tabs").innerHTML = `<a class="tab" href="#" ${!secObj ? 'aria-current="page"' : ""}>Alla<small>${base.length}</small></a>` +
+    sections.map(s => `<a class="tab" href="#${s.id}" ${s.id === sec ? 'aria-current="page"' : ""}>${esc(s.name)}<small>${bySec[s.id] || 0}</small></a>`).join("");
+
+  // Startsidans rutor
+  $("tileWrap").hidden = !!secObj;
+  $("tiles").innerHTML = sections.map(s => `<a class="tile" href="#${s.id}">${icon(s.id)}<b>${esc(s.name)}</b><span>${(bySec[s.id] || 0).toLocaleString("sv-SE")} annonser</span></a>`).join("");
+
+  // Underkategorier
+  let rows = secObj ? base.filter(l => l.section === sec) : base;
+  if (secObj) {
+    const bySub = {}; rows.forEach(l => bySub[l.sub] = (bySub[l.sub] || 0) + 1);
+    const names = Object.keys(bySub).sort((a, b) => (a === "Övrigt") - (b === "Övrigt") || bySub[b] - bySub[a]);
+    $("subs").innerHTML = `<a class="chip" href="#${sec}" ${!sub ? 'aria-current="page"' : ""}>Alla<small>${rows.length}</small></a>` +
+      names.map(n => `<a class="chip" href="#${sec}/${slug(n)}" ${slug(n) === sub ? 'aria-current="page"' : ""}>${esc(n)}<small>${bySub[n]}</small></a>`).join("");
+  } else $("subs").innerHTML = "";
+  const subName = secObj && sub ? (rows.find(l => slug(l.sub) === sub) || {}).sub : "";
+  if (sub) rows = rows.filter(l => slug(l.sub) === sub);
+
+  // Rubriker
+  $("hero").classList.toggle("small", !!secObj);
+  $("title").textContent = secObj ? (subName || secObj.name) : "All begagnad skidutrustning på ett ställe";
+  $("lead").textContent = secObj ? `Begagnat inom ${secObj.name.toLowerCase()}${subName ? " › " + subName.toLowerCase() : ""}, samlat från flera källor.` : "Skidor, pjäxor, snowboards, hjälmar och kläder – samlat från flera källor och uppdaterat varje timme.";
+  $("h2").textContent = subName || (secObj ? secObj.name : "Alla annonser");
+  document.title = (subName || (secObj && secObj.name) ? `${subName || secObj.name} – ` : "") + "Skidsök";
+
+  // Sortering
+  const s = $("sort").value;
+  rows.sort((a, b) => s === "cheap" ? (a.price ?? 1e9) - (b.price ?? 1e9) : s === "expensive" ? (b.price ?? -1) - (a.price ?? -1) : new Date(a.endDate) - new Date(b.endDate));
+
+  $("meta").textContent = `${rows.length.toLocaleString("sv-SE")} annonser${updated}`;
+  $("grid").innerHTML = rows.length ? rows.slice(0, shown).map(card).join("") : `<div class="empty">Inga annonser matchar. Prova att ta bort ett filter eller söka bredare.</div>`;
+  $("more").hidden = rows.length <= shown;
+  $("more").textContent = `Visa fler (${(rows.length - shown).toLocaleString("sv-SE")} kvar)`;
+}
+
+function card(l) {
+  const [left, soon] = timeLeft(l.endDate);
+  const tags = [
+    l.lengthCm && `${l.lengthCm} cm`, l.size && `Stl ${esc(l.size)}`, l.condition && esc(l.condition), l.buyNow && "Köp nu"
+  ].filter(Boolean).map(t => `<span class="tag">${t}</span>`).join("") + (l.kids ? `<span class="tag kids">Barn</span>` : "");
+  return `<a class="card" href="${esc(l.url)}" target="_blank" rel="noopener">
+    <div class="ph">${l.image ? `<img src="${esc(l.image)}" alt="" loading="lazy">` : ""}<span class="end${soon ? " soon" : ""}">${left}</span></div>
+    <div class="body">
+      <p class="ttl">${esc(l.title)}</p>
+      <div class="tags">${tags}</div>
+      <span class="price">${kr(l.price)}</span>
+      <div class="foot"><span>${l.bids ? l.bids + " bud" : "Inga bud"}</span><span>${esc(l.source)}</span></div>
+    </div></a>`;
+}
+
+fetch("data.json", { cache: "no-store" }).then(r => r.json()).then(data => {
+  all = data.listings || [];
+  sections = data.sections || [];
+  updated = " · uppdaterad " + new Date(data.updated).toLocaleString("sv-SE", { dateStyle: "short", timeStyle: "short" });
+  $("total").textContent = `${all.length.toLocaleString("sv-SE")} annonser`;
+  const order = ["Oanvänt", "Mycket gott skick", "Gott skick", "Okej skick", "Defekt", "Okänt"];
+  const conds = [...new Set(all.map(l => l.condition || "Okänt"))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  $("conds").innerHTML = conds.map(c => `<label class="check"><input type="checkbox" value="${esc(c)}"> ${esc(c)}</label>`).join("");
+  $("conds").addEventListener("change", () => render());
+  render();
+}).catch(() => { $("meta").textContent = "Kunde inte ladda annonserna just nu. Försök igen om en stund."; });
+
+["q","pmin","pmax","lmin","lmax","buynow","kids","sort"].forEach(id => $(id).addEventListener("input", () => render()));
+addEventListener("hashchange", () => { render(); document.querySelector(".nav").scrollIntoView({ block: "start" }); });
+$("more").addEventListener("click", () => { shown += PAGE; render(false); });
+$("reset").addEventListener("click", () => {
+  ["pmin","pmax","lmin","lmax"].forEach(id => $(id).value = "");
+  document.querySelectorAll("#filters input[type=checkbox]").forEach(c => c.checked = false);
+  render();
+});
+$("filterbtn").addEventListener("click", e => {
+  const open = $("filters").classList.toggle("open");
+  e.currentTarget.setAttribute("aria-expanded", open);
+});
+}
 </script>
 </body>
 </html>
