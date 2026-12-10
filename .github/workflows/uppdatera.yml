@@ -32,6 +32,10 @@ jobs:
           TRADERA_APP_ID: ${{ secrets.TRADERA_APP_ID }}
           TRADERA_APP_KEY: ${{ secrets.TRADERA_APP_KEY }}
         run: python scripts/fetch_tradera.py
+      - name: Hämta nya produkter från butikernas flöden
+        env:
+          FEEDS: ${{ secrets.FEEDS }}
+        run: python scripts/fetch_feeds.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -52,3 +52,21 @@ kategori, pris och längd. Varje annons länkar till Tradera, där köpet sker.
 2. Egna annonser från privatpersoner och butiker.
 3. Sidor per märke och modell, så att sajten hittas på Google.
 4. Fler källor när avtal finns, och sedan Norden.
+
+## Nya produkter från skidbutiker (provision)
+
+`scripts/fetch_feeds.py` hämtar butikernas produktflöden från affiliatenätverk och lägger in skid- och snowboardprodukterna bredvid de begagnade annonserna. Länkarna i flödena innehåller din affiliatekod, så köp via Skidsök ger provision.
+
+1. Skapa ett publisher-konto hos Awin, Partner-ads och/eller Adtraction och ansök till butikernas program (t.ex. AktivVinter, Blue Tomato, Outnorth).
+2. När du är godkänd: kopiera flödes-URL:en (Awin: *Create-a-Feed*, CSV · Partner-ads: produktfeed, XML · Adtraction: Google Shopping-XML).
+3. Lägg in alla flöden som en enda GitHub-hemlighet med namnet `FEEDS`:
+
+```json
+[
+  {"name": "AktivVinter", "url": "FLÖDES-URL", "format": "partnerads"},
+  {"name": "Blue Tomato", "url": "FLÖDES-URL", "format": "awin"},
+  {"name": "Butik X", "url": "FLÖDES-URL", "format": "google"}
+]
+```
+
+Saknas `FEEDS` hoppar steget över sig självt. Ett trasigt flöde stoppar inte de andra.
