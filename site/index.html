@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skidsök – all begagnad skidutrustning på ett ställe</title>
+<meta name="description" content="Sök bland begagnade skidor, pjäxor, hjälmar, snowboards och skidkläder från flera källor på ett ställe.">
+<style>
+  :root { --bg:#f6f8fb; --card:#fff; --ink:#14213d; --muted:#5c677d; --accent:#1d6fe0; --line:#e3e8ef; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--ink); color:#fff; padding:28px 20px 22px; }
+  header h1 { margin:0; font-size:28px; letter-spacing:-.5px; }
+  header p { margin:6px 0 0; color:#c9d3e6; }
+  .wrap { max-width:1200px; margin:0 auto; }
+  .filters { display:grid; grid-template-columns:2fr 1.2fr 1fr 1fr 1fr 1fr 1.2fr; gap:10px; padding:16px 20px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2; }
+  .filters input, .filters select { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:15px; background:#fff; }
+  .meta { padding:12px 20px; color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; padding:0 20px 40px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; display:flex; flex-direction:column; transition:box-shadow .15s; }
+  .card:hover { box-shadow:0 6px 18px rgba(20,33,61,.12); }
+  .card img { width:100%; aspect-ratio:1/1; object-fit:cover; background:#eef1f6; }
+  .body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px; flex:1; }
+  .title { font-size:15px; line-height:1.3; margin:0; }
+  .cat { font-size:12px; color:var(--muted); }
+  .price { font-weight:700; font-size:17px; margin-top:auto; }
+  .row { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+  .tag { display:inline-block; font-size:11px; padding:2px 6px; border-radius:6px; background:#eaf1ff; color:var(--accent); margin-right:4px; }
+  .empty { padding:40px 20px; text-align:center; color:var(--muted); }
+  footer { padding:24px 20px 40px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); background:#fff; }
+  @media (max-width:900px) { .filters { grid-template-columns:1fr 1fr; position:static; } .filters .q { grid-column:1/-1; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Skidsök</h1>
+  <p>All begagnad skid- och snowboardutrustning på ett ställe.</p>
+</div></header>
+
+<div class="filters wrap" role="search">
+  <input class="q" id="q" type="search" placeholder="Sök, t.ex. Atomic, pjäxor, Burton …" aria-label="Sök">
+  <select id="group" aria-label="Kategori"><option value="">Alla kategorier</option></select>
+  <input id="pmin" type="number" min="0" placeholder="Pris från" aria-label="Lägsta pris">
+  <input id="pmax" type="number" min="0" placeholder="Pris till" aria-label="Högsta pris">
+  <input id="lmin" type="number" min="80" max="200" placeholder="Längd från (cm)" aria-label="Kortaste längd">
+  <input id="lmax" type="number" min="80" max="200" placeholder="Längd till (cm)" aria-label="Längsta längd">
+  <select id="sort" aria-label="Sortering">
+    <option value="ending">Slutar snart</option>
+    <option value="cheap">Lägst pris</option>
+    <option value="expensive">Högst pris</option>
+  </select>
+</div>
+
+<div class="wrap">
+  <div class="meta" id="meta">Laddar annonser …</div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<footer><div class="wrap">
+  Annonserna kommer från <a href="https://www.tradera.com" rel="noopener">Tradera</a> via Traderas officiella API.
+  Köp och budgivning sker alltid på respektive annonsplats. Priserna visar köp nu-pris eller ledande bud vid senaste uppdateringen.
+</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const kr = n => n == null ? "Pris saknas" : n.toLocaleString("sv-SE") + " kr";
+let all = [], updatedLabel = "";
+
+function timeLeft(iso) {
+  if (!iso) return "";
+  const ms = new Date(iso) - Date.now();
+  if (ms <= 0) return "Avslutad";
+  const h = Math.floor(ms / 36e5);
+  return h >= 48 ? `${Math.floor(h / 24)} dagar kvar` : h >= 1 ? `${h} h kvar` : `${Math.ceil(ms / 6e4)} min kvar`;
+}
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const group = $("group").value;
+  const pmin = +$("pmin").value || 0, pmax = +$("pmax").value || Infinity;
+  const lmin = +$("lmin").value || 0, lmax = +$("lmax").value || Infinity;
+  const lengthFilter = $("lmin").value || $("lmax").value;
+
+  let rows = all.filter(l =>
+    (!q || (l.title + " " + l.category).toLowerCase().includes(q)) &&
+    (!group || l.group === group) &&
+    (l.price == null ? !$("pmin").value && !$("pmax").value : l.price >= pmin && l.price <= pmax) &&
+    (!lengthFilter || (l.lengthCm != null && l.lengthCm >= lmin && l.lengthCm <= lmax)) &&
+    new Date(l.endDate) > Date.now()
+  );
+
+  const s = $("sort").value;
+  rows.sort((a, b) =>
+    s === "cheap" ? (a.price ?? 1e9) - (b.price ?? 1e9) :
+    s === "expensive" ? (b.price ?? -1) - (a.price ?? -1) :
+    new Date(a.endDate) - new Date(b.endDate));
+
+  $("meta").textContent = `${rows.length.toLocaleString("sv-SE")} annonser${updatedLabel}`;
+  $("grid").innerHTML = rows.length ? rows.slice(0, 300).map(l => `
+    <a class="card" href="${esc(l.url)}" target="_blank" rel="noopener">
+      <img src="${esc(l.image)}" alt="" loading="lazy">
+      <div class="body">
+        <p class="title">${esc(l.title)}</p>
+        <span class="cat">${esc(l.category)}</span>
+        <div>${l.lengthCm ? `<span class="tag">${l.lengthCm} cm</span>` : ""}${l.size ? `<span class="tag">Stl ${esc(l.size)}</span>` : ""}${l.buyNow ? `<span class="tag">Köp nu</span>` : ""}${l.condition ? `<span class="tag">${esc(l.condition)}</span>` : ""}</div>
+        <span class="price">${kr(l.price)}</span>
+        <div class="row"><span>${l.bids ? l.bids + " bud" : "Inga bud"} · ${esc(l.source)}</span><span>${timeLeft(l.endDate)}</span></div>
+      </div>
+    </a>`).join("") : `<div class="empty">Inga annonser matchar. Prova att ta bort ett filter.</div>`;
+}
+
+fetch("data.json", { cache: "no-store" })
+  .then(r => r.json())
+  .then(data => {
+    all = data.listings || [];
+    [...new Set(all.map(l => l.group))].sort((a, b) => a.localeCompare(b, "sv"))
+      .forEach(g => $("group").insertAdjacentHTML("beforeend", `<option>${esc(g)}</option>`));
+    updatedLabel = " · uppdaterad " + new Date(data.updated).toLocaleString("sv-SE", { dateStyle: "short", timeStyle: "short" });
+    render();
+  })
+  .catch(() => { $("meta").textContent = "Kunde inte ladda annonserna. Kör scripts/fetch_tradera.py först."; });
+
+["q","group","pmin","pmax","lmin","lmax","sort"].forEach(id => $(id).addEventListener("input", render));
+</script>
+</body>
+</html>
